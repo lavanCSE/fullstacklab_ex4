@@ -1,198 +1,161 @@
 <!DOCTYPE html>
-
 <html lang="en" ng-app="simpleTodo">
-
 <head>
-
 <meta charset="UTF-8">
-
 <title>Simple Todo App</title>
 
-
 <!-- AngularJS CDN -->
-
 <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
 
-
 <style>
-
 body {
-
-font-family: Arial, sans-serif;
-
-background-color: #dbeafe;
-
-display: flex;
-
-justify-content: center;
-
-align-items: center;
-
-height: 100vh;
-
-margin: 0;
-
+  font-family: Arial, sans-serif;
+  background-color: #dbeafe;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  margin: 0;
 }
-
 
 .container {
-
-background: white;
-
-width: 360px;
-
-padding: 20px;
-
-border-radius: 10px;
-
-box-shadow: 0 5px 15px rgba(0,0,0,0.2);
-
+  background: white;
+  width: 360px;
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.2);
 }
-
 
 h2 {
-
-text-align: center;
-
-color: #1e3a8a;
-
+  text-align: center;
+  color: #1e3a8a;
 }
-
 
 p {
-
-text-align: center;
-
-font-weight: bold;
-
+  text-align: center;
+  font-weight: bold;
 }
-
 
 ul {
-
-list-style: none;
-
-padding: 0;
-
+  list-style: none;
+  padding: 0;
 }
-
 
 li {
-
-background: #eff6ff;
-
-padding: 8px;
-
-margin-bottom: 8px;
-
-border-radius: 5px;
-
-display: flex;
-
-justify-content: space-between;
-
-align-items: center;
-
+  background: #eff6ff;
+  padding: 8px;
+  margin-bottom: 8px;
+  border-radius: 5px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
-
 
 .completed {
-
-text-decoration: line-through;
-
-color: gray;
-
+  text-decoration: line-through;
+  color: gray;
 }
-
 
 input[type="text"] {
-
-width: 65%;
-
-padding: 6px;
-
+  width: 65%;
+  padding: 6px;
 }
-
 
 button {
-
-padding: 5px 10px;
-
-border: none;
-
-border-radius: 4px;
-
-background-color: #2563eb;
-
-color: white;
-
-cursor: pointer;
-
+  padding: 5px 10px;
+  border: none;
+  border-radius: 4px;
+  background-color: #2563eb;
+  color: white;
+  cursor: pointer;
 }
-
 
 button:hover {
-
-background-color: #1d4ed8;
-
+  background-color: #1d4ed8;
 }
-
 
 .filters {
-
-text-align: center;
-
-margin-top: 10px;
-
+  text-align: center;
+  margin-top: 10px;
 }
-
 
 .filters button {
-
-margin: 3px;
-
+  margin: 3px;
 }
-
 </style>
-
 </head>
-
 
 <body ng-controller="TodoController">
 
-
 <div class="container">
 
+  <h2>💙 My Todo</h2>
 
-<h2>💙 My Todo</h2>
+  <p>{{remaining()}} of {{todos.length}} remaining</p>
 
+  <ul>
+    <li ng-repeat="todo in todos | filter:statusFilter">
+      <input type="checkbox" ng-model="todo.completed">
+      <span ng-class="{completed: todo.completed}">
+        {{todo.text}}
+      </span>
+      <button ng-click="deleteTodo($index)">X</button>
+    </li>
+  </ul>
 
-<p>{{remaining()}} of {{todos.length}} remaining</p>
+  <div>
+    <input type="text" ng-model="newTodo" placeholder="Enter new task">
+    <button ng-click="addTodo()">Add</button>
+  </div>
 
-
-<ul>
-
-<li ng-repeat="todo in todos | filter:statusFilter">
-
-<input type="checkbox" ng-model="todo.completed">
-
-<span ng-class="{completed: todo.completed}">
-
-{{todo.text}}
-
-</span>
-
-<button ng-click="deleteTodo($index)">X</button>
-
-</li>
-
-</ul>
-
-
-<div>
-
-<input type="text" ng-model="newTodo" placeholder="Enter new task">
-
-<button ng-click="addTodo()">Add</button>
+  <div class="filters">
+    <button ng-click="setFilter('all')">All</button>
+    <button ng-click="setFilter('active')">Active</button>
+    <button ng-click="setFilter('completed')">Completed</button>
+  </div>
 
 </div>
+
+<script>
+var app = angular.module("simpleTodo", []);
+
+app.controller("TodoController", function($scope) {
+
+  $scope.todos = [
+    { text: "Study AngularJS", completed: false },
+    { text: "Practice Coding", completed: false },
+    { text: "Complete Assignment", completed: false }
+  ];
+
+  $scope.addTodo = function() {
+    if ($scope.newTodo) {
+      $scope.todos.push({
+        text: $scope.newTodo,
+        completed: false
+      });
+      $scope.newTodo = "";
+    }
+  };
+
+  $scope.deleteTodo = function(index) {
+    $scope.todos.splice(index, 1);
+  };
+
+  $scope.remaining = function() {
+    return $scope.todos.filter(t => !t.completed).length;
+  };
+
+  $scope.setFilter = function(type) {
+    if (type === "active")
+      $scope.statusFilter = { completed: false };
+    else if (type === "completed")
+      $scope.statusFilter = { completed: true };
+    else
+      $scope.statusFilter = {};
+  };
+
+});
+</script>
+
+</body>
+</html>
